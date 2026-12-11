@@ -1,0 +1,58 @@
+# ============================================================================
+# Docs gate CI — carry as-is.
+#
+# Runs on every push and PR:
+#   1. the gate's self-test (a gate nobody has watched fail is not a gate),
+#   2. fetch-repos: clones or fetches every repo the docs cite, into repos/,
+#      read-only (the list comes from the citations themselves),
+#   3. the docs gate: links, pinned code links against those clones, labels,
+#      plus the sourcing and freshness reports (report only).
+#
+# Private documented repos: add a repository secret DOCS_REPOS_TOKEN holding a
+# read-only token that can read them (GitHub: a fine-grained token with
+# "Contents: read" on exactly those repos). Without it, cloning a private repo
+# FAILS the run with git's error; it is never skipped. Public repos need nothing.
+# The rewrite below covers github.com only: add an equivalent line for any
+# other host listed in CODE_HOSTS (scripts/check-docs.py).
+#
+# The token is used only to clone and fetch. It is never written to the
+# workspace: git's url rewrite lives in the job's global git config.
+# ============================================================================
+name: docs gate
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main] # adjust to your default branch
+
+concurrency:
+  group: docs-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: docs gate — self-test
+        run: python3 scripts/test-check-docs.py
+
+      - name: fetch the documented repos (read-only)
+        env:
+          DOCS_REPOS_TOKEN: ${{ secrets.DOCS_REPOS_TOKEN }}
+        run: |
+          if [ -n "$DOCS_REPOS_TOKEN" ]; then
+            git config --global url."https://x-access-token:${DOCS_REPOS_TOKEN}@github.com/".insteadOf "https://github.com/"
+          fi
+          python3 scripts/fetch-repos.py
+
+      - name: docs gate — links, code citations, labels (+ sourcing and freshness reports)
+        run: python3 scripts/check-docs.py

@@ -1,0 +1,54 @@
+# ============================================================================
+# THE CODE BEING DOCUMENTED — NEVER COMMIT  (docs/00_WAYS_OF_WORKING.md §8)
+# Clones of the documented repos live here, read-only. They are someone else's
+# code, may hold secrets or real data, and must never enter this repo.
+# ============================================================================
+/repos/
+
+# ============================================================================
+# CONFIDENTIAL WORKING MATERIAL — NEVER COMMIT
+# Notes that quote real data, raw interview notes, probe output with real values.
+# Put them in /private/ (gitignored). Only redacted findings go in docs/.
+# ============================================================================
+/private/
+/data/
+*.local
+# Data file types kept out by default.
+*.xlsx
+*.xls
+*.csv
+*.sqlite
+*.db
+*.dump
+*.bak
+
+# ============================================================================
+# SECRETS & CONFIG  (e.g. tokens for cloning private repos)
+# ============================================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# ============================================================================
+# TOOLING
+# ============================================================================
+__pycache__/
+.venv/
+venv/
+*.log
+tmp/
+.tmp/
+
+# ============================================================================
+# OS / EDITOR
+# ============================================================================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
+**/worktrees/**
